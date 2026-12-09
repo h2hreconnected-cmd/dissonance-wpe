@@ -11,13 +11,13 @@ template<int K=10,int D=3> struct Predictor {
  std::array<std::array<C,K>,K> p{};
  float power=1e-4f; int frames=0;
  Predictor(){for(int i=0;i<K;++i)p[i][i]=1.f;}
- C process(C x,float amount){
+ C process(C x,float amount,bool adaptive=true){
  std::array<C,K> u{},v{};
  for(int i=0;i<K;++i)u[i]=history[D-1+i];
  C pred{};for(int i=0;i<K;++i)pred+=std::conj(g[i])*u[i];
  C e=x-pred;
  power=std::max(1e-6f,.95f*power+.05f*std::norm(e));
- if(frames>=K+D){
+ if(adaptive&&frames>=K+D&&std::norm(x)>1e-10f){
  for(int i=0;i<K;++i)for(int j=0;j<K;++j)v[i]+=p[i][j]*u[j];
  float den=.99f*power;for(int i=0;i<K;++i)den+=(std::conj(u[i])*v[i]).real();
  if(std::isfinite(den)&&den>1e-9f){

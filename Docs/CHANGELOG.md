@@ -1,4 +1,4 @@
 # Changelog
 
-## Alpha 0.1 — development
-Initial recursive predictor and smoke test. Plugin integration pending.
+## Alpha 0.1
+Recursive WPE prototype, STFT overlap-add, VST3 integration, basic editor, Windows CI. Build and audio validation pending.
