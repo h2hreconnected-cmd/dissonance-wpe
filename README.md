@@ -1,9 +1,57 @@
-# DISSONANCE WPE
+<div align="center">
 
-![DISSONANCE](Assets/Branding/Signature.svg)
+<img src="Assets/Branding/Signature.svg" width="120" alt="DISSONANCE Signature Symbol">
 
-**ALPHA 0.1 / BLACK EDITION**
+# D I S S O N A N C E · W P E
 
-Experimental standalone vocal dereverberation. C++17 / JUCE 8.0.6 / Windows VST3.
+**ADAPTIVE VOCAL DEREVERBERATION**
 
-Research reference: [NARA-WPE](https://github.com/fgnt/nara_wpe). Independent implementation; validation pending.
+### ALPHA 0.1 / BLACK EDITION
+
+**Разработка: эти разногласия**
+
+</div>
+
+## О проекте
+
+Самостоятельный исследовательский DSP-проект для подавления поздних акустических отражений в вокале. Цель — обработка в реальном времени без нейросети с последующей оценкой возможности интеграции в ROOM CLEAN.
+
+## Научная и инженерная основа
+
+**WPE (Weighted Prediction Error)** — взвешенное линейное предсказание в частотной области. Задержанные спектральные кадры используются для оценки поздних отражений. Предсказанная составляющая вычитается из текущего спектра.
+
+```math
+\hat S_{t,f}=X_{t,f}-\sum_{k=0}^{K-1}G_{k,f}^{*}X_{t-D-k,f}
+```
+
+Выбран рекурсивный online-подход с комплексным RLS: он использует предыдущие кадры и подходит для исследования потоковой обработки. Защитная задержка помогает отделить поздние отражения от прямого звука. Для музыкального вокала необходима отдельная проверка сохранности гармоник и транзиентов.
+
+| Параметр | Alpha 0.1 |
+|---|---|
+| Prediction taps / delay | 10 / 3 кадра |
+| Forgetting factor | 0.99 |
+| Оценка мощности | Сглаженная мощность остатка |
+| FFT / Hop | 2048 / 512 — планируется |
+| Формат | Windows x64 VST3 / JUCE 8.0.6 — планируется |
+
+**Референсы:**
+
+- [Nakatani et al., 2010 — Speech Dereverberation Based on Variance-Normalized Delayed Linear Prediction](https://doi.org/10.1109/TASL.2010.2052251).
+- [Drude et al., 2018 — NARA-WPE](https://github.com/fgnt/nara_wpe).
+- [NARA-WPE — документация](https://nara-wpe.readthedocs.io/en/latest/).
+
+## Статус разработки
+
+Рекурсивный C++-прототип и smoke-тесты добавлены. STFT, интерфейс BLACK EDITION и VST3-интеграция ещё не реализованы. Качество дереверберации и устойчивость на музыкальном вокале не подтверждены. Реализация самостоятельная; соответствие референсному алгоритму предстоит проверить.
+
+[Research](Docs/RESEARCH.md) · [Roadmap](Docs/ROADMAP.md) · [Changelog](Docs/CHANGELOG.md)
+
+## Сборка DSP-тестов
+
+```sh
+cmake -S . -B build
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+```
+
+© 2026 РАЗНОГЛАСИЯ
