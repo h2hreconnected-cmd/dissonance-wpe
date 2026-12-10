@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(DissonanceWPE VERSION 0.2.0 LANGUAGES CXX)
+project(DissonanceWPE VERSION 0.2.1 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(FetchContent)
@@ -14,3 +14,7 @@ target_link_libraries(DissonanceWPE PRIVATE WpeAssets juce::juce_audio_utils juc
 enable_testing()
 add_executable(wpe_tests Tests/WPETests.cpp)
 add_test(NAME wpe_smoke COMMAND wpe_tests)
+
+if(MSVC)
+ target_compile_options(DissonanceWPE PRIVATE /utf-8)
+endif()

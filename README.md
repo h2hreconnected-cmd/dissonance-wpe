@@ -6,7 +6,7 @@
 
 **ADAPTIVE VOCAL DEREVERBERATION**
 
-### ALPHA 0.2 / BLACK EDITION
+### ALPHA 0.2.1 / BLACK EDITION
 
 **Разработка: эти разногласия**
 
@@ -58,3 +58,5 @@ ctest --test-dir build -C Release --output-on-failure
 
 
 Alpha 0.2: visual update, Russian tooltips, original DISSONANCE controls. DSP unchanged. Alpha 0.1 launch in FL Studio confirmed by user screenshot.
+
+Alpha 0.2 launch confirmed in FL Studio. Alpha 0.2.1: visual hotfix; audio QA deferred.
