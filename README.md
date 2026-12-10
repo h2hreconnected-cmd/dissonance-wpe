@@ -6,7 +6,7 @@
 
 **ADAPTIVE VOCAL DEREVERBERATION**
 
-### ALPHA 0.1 / BLACK EDITION
+### ALPHA 0.2 / BLACK EDITION
 
 **Разработка: эти разногласия**
 
@@ -26,7 +26,7 @@
 
 Выбран рекурсивный online-подход с комплексным RLS: он использует предыдущие кадры и подходит для исследования потоковой обработки. Защитная задержка помогает отделить поздние отражения от прямого звука. Для музыкального вокала необходима отдельная проверка сохранности гармоник и транзиентов.
 
-| Параметр | Alpha 0.1 |
+| Параметр | Alpha 0.2 |
 |---|---|
 | Prediction taps / delay | 10 / 3 кадра |
 | Forgetting factor | 0.99 |
@@ -55,3 +55,6 @@ ctest --test-dir build -C Release --output-on-failure
 ```
 
 © 2026 РАЗНОГЛАСИЯ
+
+
+Alpha 0.2: visual update, Russian tooltips, original DISSONANCE controls. DSP unchanged. Alpha 0.1 launch in FL Studio confirmed by user screenshot.
