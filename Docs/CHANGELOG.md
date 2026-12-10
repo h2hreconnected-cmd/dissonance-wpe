@@ -8,3 +8,5 @@ Original DISSONANCE controls, Russian tooltips, power and headphone icons, frequ
 
 ## Alpha 0.2.1 — Visual hotfix
 MSVC UTF-8, Russian tooltips, custom ABOUT, reset icon, one-decimal reduction, interpolated and smoothed spectrum, stronger fill. DSP unchanged. Visual QA pending.
+
+Visual QA: 6/6 PASS, WPE-001–006 closed. Audio QA in progress.
