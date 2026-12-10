@@ -6,7 +6,7 @@
 
 **ADAPTIVE VOCAL DEREVERBERATION**
 
-### ALPHA 0.2.1 / BLACK EDITION
+### ALPHA 0.2.2 / BLACK EDITION
 
 **Разработка: эти разногласия**
 
@@ -62,3 +62,5 @@ Alpha 0.2: visual update, Russian tooltips, original DISSONANCE controls. DSP un
 Alpha 0.2 launch confirmed in FL Studio. Alpha 0.2.1: visual hotfix; audio QA deferred.
 
 Visual QA Alpha 0.2.1: **6/6 PASS** (user confirmed). Audio WPE QA in progress. [QA report](Docs/QA.md).
+
+Alpha 0.2.2: shared DISSONANCE wordmark and duplicate percent suffix fix; visual QA pending.

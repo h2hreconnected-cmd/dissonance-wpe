@@ -10,3 +10,6 @@ Original DISSONANCE controls, Russian tooltips, power and headphone icons, frequ
 MSVC UTF-8, Russian tooltips, custom ABOUT, reset icon, one-decimal reduction, interpolated and smoothed spectrum, stronger fill. DSP unchanged. Visual QA pending.
 
 Visual QA: 6/6 PASS, WPE-001–006 closed. Audio QA in progress.
+
+## Alpha 0.2.2 — Branding hotfix
+Original DISSONANCE wordmark typography and duplicate percent suffix fix. DSP unchanged.

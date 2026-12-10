@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(DissonanceWPE VERSION 0.2.1 LANGUAGES CXX)
+project(DissonanceWPE VERSION 0.2.2 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(FetchContent)
