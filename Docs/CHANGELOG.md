@@ -1,5 +1,13 @@
 # Changelog
 
+### 11.12.2026 — ABOUT · CREDITS UPDATE
+
+- В ABOUT добавлен единый раздел BETA TESTERS: ДЕЛИКЕЙТ, HNOEA, GOTHSCARE, СТАС YO YO.
+- Имена открывают соответствующие профили SoundCloud или Instagram; добавлена кнопка DEVELOPER / SOUNDCLOUD для связи с разработчиком.
+- Компоновка ABOUT обновлена без изменения размеров окна, DSP, лицензирования и номера версии.
+- Статус: изменения исходников внесены; компиляция и визуальный QA ожидают подтверждения.
+
+
 ## Alpha 0.1
 Recursive WPE prototype, STFT overlap-add, VST3 integration, basic editor, Windows CI. Build and audio validation pending.
 
