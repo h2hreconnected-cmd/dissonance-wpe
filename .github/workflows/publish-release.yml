@@ -1,0 +1,81 @@
+name: PUBLISH RELEASE
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Unique release tag (e.g. v1.2-alpha.08.4.6-r1)'
+        required: true
+        type: string
+      windows_run:
+        description: 'Successful Windows Actions run ID'
+        required: true
+        type: string
+      notes:
+        description: 'Additional release notes (RU / EN)'
+        required: false
+        type: string
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: release-draft
+  cancel-in-progress: false
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+      WIN_RUN: ${{ inputs.windows_run }}
+      MAC_RUN: ''
+      NOTES: ${{ inputs.notes }}
+    steps:
+      - name: Validate runs and package artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9][A-Za-z0-9._-]*$ ]]
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists"; exit 1
+          fi
+          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag already exists"; exit 1
+          fi
+          mkdir -p assets
+          package() {
+            local run="$1" branch="$2" workflow="$3" platform="$4"
+            [[ "$run" =~ ^[0-9]+$ ]]
+            local meta sha artifact
+            meta="$(gh api "repos/$GH_REPO/actions/runs/$run")"
+            jq -e --arg b "$branch" --arg w "$workflow" '.conclusion=="success" and .head_branch==$b and .path==$w' <<<"$meta" >/dev/null
+            sha="$(jq -r .head_sha <<<"$meta")"
+            artifact="$(gh api "repos/$GH_REPO/actions/runs/$run/artifacts" --jq '[.artifacts[] | select(.expired==false)] | if length==1 then .[0].name else error("Expected exactly one active artifact") end')"
+            mkdir -p "payload/$platform"
+            gh run download "$run" --name "$artifact" --dir "payload/$platform"
+            (cd "payload/$platform" && zip -qry "../../assets/DISSONANCE-WPE-$TAG-$platform.zip" .)
+            printf '%s: run %s, commit %s\n' "$platform" "$run" "$sha" >> provenance.txt
+          }
+          package "$WIN_RUN" main .github/workflows/build-windows.yml Windows-x64
+          (cd assets && sha256sum *.zip > SHA256SUMS.txt)
+          cp provenance.txt assets/BUILD-PROVENANCE.txt
+      - name: Create draft pre-release
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="$(gh api "repos/$GH_REPO/actions/runs/$WIN_RUN" --jq .head_sha)"
+          cat > release.md <<'EOF'
+          **ACTIVE DEVELOPMENT / EXPERIMENTAL SOFTWARE**
+
+          RU: Экспериментальная сборка. Возможны ошибки. Успешная CI-сборка не заменяет звуковой QA.
+          EN: Experimental build. Bugs may occur. Successful CI does not replace audio QA.
+
+          RU / EN: Experimental WPE dereverberation.
+
+          Contact: https://soundcloud.com/hollalottahash
+          EOF
+          printf '\n## Build provenance\n\n```\n' >> release.md
+          cat provenance.txt >> release.md
+          printf '```\n\n%s\n' "$NOTES" >> release.md
+          gh release create "$TAG" assets/* --target "$target" --title "DISSONANCE — WPE | $TAG" --notes-file release.md --draft --prerelease
