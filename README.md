@@ -12,6 +12,26 @@
 
 </div>
 
+---
+
+> **ACTIVE DEVELOPMENT / ALPHA SOFTWARE**
+>
+> Проект активно разрабатывается. Сборки экспериментальные: возможны ошибки, изменения интерфейса и несовместимость будущих версий. Успешная CI-сборка не означает завершённый звуковой QA.
+
+## Скачать — DOWNLOADS
+
+| Сборка | Загрузка |
+|:---|:---|
+| Windows · Alpha 0.2.2 · CI #8 | [GitHub Actions — Artifacts](https://github.com/h2hreconnected-cmd/dissonance-wpe/actions/runs/48826681703) |
+
+Артефакты CI имеют ограниченный срок хранения. Постоянные релизы будут доступны после публикации в [Releases](https://github.com/h2hreconnected-cmd/dissonance-wpe/releases).
+
+**Связь / Contact:** [эти разногласия — SoundCloud](https://soundcloud.com/hollalottahash)
+
+**DISSONANCE SERIES:** [BLACK EDITION](https://github.com/h2hreconnected-cmd/dissonancevst) · [FRACTURE](https://github.com/h2hreconnected-cmd/dissonance-fracture) · [WPE](https://github.com/h2hreconnected-cmd/dissonance-wpe)
+
+
+
 ## О проекте
 
 Самостоятельный исследовательский DSP-проект для подавления поздних акустических отражений в вокале. Цель — обработка в реальном времени без нейросети с последующей оценкой возможности интеграции в ROOM CLEAN.
@@ -42,7 +62,7 @@
 
 ## Статус разработки
 
-Рекурсивный C++-прототип и smoke-тесты добавлены. Добавлены STFT, базовый интерфейс BLACK EDITION и VST3-интеграция. Первая сборка и QA ожидаются. Заявленная задержка 2048 семплов требует измерения. Качество дереверберации и устойчивость на музыкальном вокале не подтверждены. Реализация самостоятельная; соответствие референсному алгоритму предстоит проверить.
+Рекурсивный C++-прототип и smoke-тесты добавлены. Добавлены STFT, базовый интерфейс BLACK EDITION и VST3-интеграция. Windows CI успешно завершён; визуальный QA Alpha 0.2.1 — 6/6 PASS, звуковой QA ожидается. Заявленная задержка 2048 семплов требует измерения. Качество дереверберации и устойчивость на музыкальном вокале не подтверждены. Реализация самостоятельная; соответствие референсному алгоритму предстоит проверить.
 
 [Research](Docs/RESEARCH.md) · [Roadmap](Docs/ROADMAP.md) · [Changelog](Docs/CHANGELOG.md)
 
@@ -54,13 +74,15 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
+## История разработки
+
+- Alpha 0.2: visual update, Russian tooltips, original DISSONANCE controls. DSP unchanged. Alpha 0.1 launch in FL Studio confirmed by user screenshot.
+- Alpha 0.2 launch confirmed in FL Studio. Alpha 0.2.1: visual hotfix; audio QA deferred.
+- Visual QA Alpha 0.2.1: **6/6 PASS** (user confirmed). Audio WPE QA in progress. [QA report](Docs/QA.md).
+- Alpha 0.2.2: shared DISSONANCE wordmark and duplicate percent suffix fix; visual QA pending.
+
+## Авторы
+
+Разработка: эти разногласия · [SoundCloud](https://soundcloud.com/hollalottahash)
+
 © 2026 РАЗНОГЛАСИЯ
-
-
-Alpha 0.2: visual update, Russian tooltips, original DISSONANCE controls. DSP unchanged. Alpha 0.1 launch in FL Studio confirmed by user screenshot.
-
-Alpha 0.2 launch confirmed in FL Studio. Alpha 0.2.1: visual hotfix; audio QA deferred.
-
-Visual QA Alpha 0.2.1: **6/6 PASS** (user confirmed). Audio WPE QA in progress. [QA report](Docs/QA.md).
-
-Alpha 0.2.2: shared DISSONANCE wordmark and duplicate percent suffix fix; visual QA pending.
