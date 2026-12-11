@@ -76,6 +76,14 @@ ctest --test-dir build -C Release --output-on-failure
 
 ## История разработки
 
+### 11.12.2026 — ABOUT · CREDITS UPDATE
+
+- В ABOUT добавлен единый раздел BETA TESTERS: ДЕЛИКЕЙТ, HNOEA, GOTHSCARE, СТАС YO YO.
+- Имена открывают соответствующие профили SoundCloud или Instagram; добавлена кнопка DEVELOPER / SOUNDCLOUD для связи с разработчиком.
+- Компоновка ABOUT обновлена без изменения размеров окна, DSP, лицензирования и номера версии.
+- Статус: изменения исходников внесены; компиляция и визуальный QA ожидают подтверждения.
+
+
 - Alpha 0.2: visual update, Russian tooltips, original DISSONANCE controls. DSP unchanged. Alpha 0.1 launch in FL Studio confirmed by user screenshot.
 - Alpha 0.2 launch confirmed in FL Studio. Alpha 0.2.1: visual hotfix; audio QA deferred.
 - Visual QA Alpha 0.2.1: **6/6 PASS** (user confirmed). Audio WPE QA in progress. [QA report](Docs/QA.md).
