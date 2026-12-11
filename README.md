@@ -28,7 +28,7 @@
 
 **Связь / Contact:** [эти разногласия — SoundCloud](https://soundcloud.com/hollalottahash)
 
-**DISSONANCE SERIES:** [BLACK EDITION](https://github.com/h2hreconnected-cmd/dissonancevst) · [FRACTURE](https://github.com/h2hreconnected-cmd/dissonance-fracture) · [WPE](https://github.com/h2hreconnected-cmd/dissonance-wpe)
+**DISSONANCE SERIES:** [BLACK EDITION](https://github.com/h2hreconnected-cmd/dissonancevst) · [WPE](https://github.com/h2hreconnected-cmd/dissonance-wpe)
 
 
 
