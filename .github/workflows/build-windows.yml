@@ -1,6 +1,15 @@
 name: Windows VST3
 run-name: 'WPE · Windows · Build #${{ github.run_number }} · Attempt ${{ github.run_attempt }}'
-on: [push, workflow_dispatch]
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'Docs/**'
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: windows-latest
