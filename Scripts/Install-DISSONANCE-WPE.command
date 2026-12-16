@@ -29,14 +29,15 @@ banner() {
 status() { paint '32' "[ OK ] $*"; }
 warn() { paint '33' "[ !! ] $*"; }
 TMP=$(mktemp -d)
-admin=()
+system_install=0
+install_cmd() { if [[ $system_install == 1 ]]; then sudo "$@"; else "$@"; fi; }
 pending_dest=''
 pending_backup=''
 rollback_pending() {
   if [[ -n "$pending_dest" ]]; then
-    "${admin[@]}" rm -rf "$pending_dest"
+    install_cmd rm -rf "$pending_dest"
     if [[ -n "$pending_backup" && -e "$pending_backup" ]]; then
-      "${admin[@]}" mv "$pending_backup" "$pending_dest"
+      install_cmd mv "$pending_backup" "$pending_dest"
     fi
     pending_dest=''
     pending_backup=''
@@ -74,7 +75,7 @@ paint '37' '  [2] Current user / Home Library'
 paint '90' '  [0] CANCEL'
 read -r -p 'Location [1/2/0, default 1]: ' location
 case "${location:-1}" in
-  1) install_root=/Library/Audio/Plug-Ins; admin=(sudo);;
+  1) install_root=/Library/Audio/Plug-Ins; system_install=1;;
   2) install_root="$HOME/Library/Audio/Plug-Ins";;
   0) cancel_install;;
   *) echo 'Invalid location'; exit 1;;
@@ -82,7 +83,7 @@ esac
 printf 'Use only bundles downloaded from your trusted DISSONANCE GitHub Actions run.\n'
 read -r -p 'Install, locally sign and remove quarantine from these plugins only? [y/N] ' answer
 [[ "$answer" == y || "$answer" == Y ]] || cancel_install
-if [[ ${#admin[@]} -gt 0 ]]; then sudo -v; fi
+if [[ $system_install == 1 ]]; then sudo -v; fi
 found=0
 for format in "${formats[@]}"; do
   if [[ $format == VST3 ]]; then name="DISSONANCE WPE.vst3"; folder=VST3; else name="DISSONANCE WPE.component"; folder=Components; fi
@@ -114,16 +115,16 @@ for format in "${formats[@]}"; do
   codesign --verify --deep --strict --verbose=2 "$stage"
   xattr -dr com.apple.quarantine "$stage" 2>/dev/null || true
   dest="$install_root/$folder/$name"
-  "${admin[@]}" mkdir -p "$(dirname "$dest")"
+  install_cmd mkdir -p "$(dirname "$dest")"
   if [[ -e "$dest" || -L "$dest" ]]; then
     backup="$install_root/../DISSONANCE WPE Installer Backups/$(date +%Y%m%d-%H%M%S)-$$/$folder"
-    "${admin[@]}" mkdir -p "$backup"
-    "${admin[@]}" mv "$dest" "$backup/"
+    install_cmd mkdir -p "$backup"
+    install_cmd mv "$dest" "$backup/"
     pending_backup="$backup/$name"
     echo "Previous bundle backed up: $backup"
   fi
   pending_dest="$dest"
-  "${admin[@]}" ditto "$stage" "$dest"
+  install_cmd ditto "$stage" "$dest"
   test -x "$dest/Contents/MacOS/$exe"
   lipo "$dest/Contents/MacOS/$exe" -verify_arch x86_64 arm64
   codesign --verify --deep --strict --verbose=2 "$dest"
