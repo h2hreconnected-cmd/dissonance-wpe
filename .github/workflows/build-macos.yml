@@ -1,0 +1,85 @@
+name: Build macOS Preview 0.2.2
+run-name: 'WPE · macOS · Build #${{ github.run_number }} · Attempt ${{ github.run_attempt }}'
+on:
+  workflow_dispatch:
+  push:
+    branches: [macos-preview]
+    paths-ignore:
+      - '**/*.md'
+      - 'Docs/**'
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  macos-universal:
+    if: github.ref == 'refs/heads/macos-preview'
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Universal Binary
+        run: cmake -S . -B build -G Xcode '-DCMAKE_OSX_ARCHITECTURES=x86_64;arm64' -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+      - name: Build VST3, AU and tests
+        run: cmake --build build --config Release --parallel 2 --target DissonanceWPE_VST3 DissonanceWPE_AU wpe_tests
+      - name: Test DSP
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
+      - name: Verify and package bundles
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=build/DissonanceWPE_artefacts/Release
+          mkdir -p dist staging
+          for bundle in "$root/VST3/DISSONANCE WPE.vst3" "$root/AU/DISSONANCE WPE.component"; do
+            test -d "$bundle"
+            exe=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$bundle/Contents/Info.plist")
+            lipo "$bundle/Contents/MacOS/$exe" -verify_arch x86_64 arm64
+            lipo -info "$bundle/Contents/MacOS/$exe"
+            codesign --force --sign - "$bundle"
+            codesign --verify --strict "$bundle"
+            ditto "$bundle" "staging/$(basename "$bundle")"
+          done
+          ditto -c -k --sequesterRsrc --keepParent "staging/DISSONANCE WPE.vst3" dist/DISSONANCE-WPE-0.2.2-macOS-VST3.zip
+          ditto -c -k --sequesterRsrc --keepParent "staging/DISSONANCE WPE.component" dist/DISSONANCE-WPE-0.2.2-macOS-AU.zip
+          (cd dist && shasum -a 256 *.zip > SHA256.txt)
+      - name: Validate Audio Unit for Logic Pro
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/Library/Audio/Plug-Ins/Components"
+          ditto staging/DISSONANCE WPE.component "$HOME/Library/Audio/Plug-Ins/Components/DISSONANCE WPE.component"
+          component="$HOME/Library/Audio/Plug-Ins/Components/DISSONANCE WPE.component"
+          plist="$component/Contents/Info.plist"
+          plutil -lint "$plist"
+          /usr/libexec/PlistBuddy -c 'Print :AudioComponents' "$plist"
+          type=$(/usr/libexec/PlistBuddy -c 'Print :AudioComponents:0:type' "$plist")
+          subtype=$(/usr/libexec/PlistBuddy -c 'Print :AudioComponents:0:subtype' "$plist")
+          manufacturer=$(/usr/libexec/PlistBuddy -c 'Print :AudioComponents:0:manufacturer' "$plist")
+          test "$type" = aufx
+          test "$subtype" = Dwpe
+          test "$manufacturer" = Dson
+          codesign --verify --deep --strict "$component"
+          killall AudioComponentRegistrar 2>/dev/null || true
+          for attempt in {1..12}; do
+            auval -a > dist/AU-Registry.txt 2>&1 || true
+            if grep -Eq "^ *$type +$subtype +$manufacturer([[:space:]]|$)" dist/AU-Registry.txt; then break; fi
+            sleep 5
+          done
+          cat dist/AU-Registry.txt
+          auval -v "$type" "$subtype" "$manufacturer" 2>&1 | tee dist/AU-Validation.txt
+          grep -q 'AU VALIDATION SUCCEEDED' dist/AU-Validation.txt
+      - name: Upload AU diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AU-validation-diagnostics
+          path: |
+            dist/AU-Registry.txt
+            dist/AU-Validation.txt
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DISSONANCE-WPE-0.2.2-macOS-Preview
+          path: dist/
+          if-no-files-found: error
