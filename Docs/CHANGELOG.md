@@ -21,3 +21,7 @@ Visual QA: 6/6 PASS, WPE-001–006 closed. Audio QA in progress.
 
 ## Alpha 0.2.2 — Branding hotfix
 Original DISSONANCE wordmark typography and duplicate percent suffix fix. DSP unchanged.
+
+## 2026-12-16 — macOS Preview (0.2.2 ALPHA)
+- Added conditional AU format, Universal macOS CI, architecture/signature checks, AU validation and branded installer packaging.
+- DSP and editor unchanged. Compilation and host QA pending confirmation.
