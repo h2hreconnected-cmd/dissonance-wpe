@@ -52,7 +52,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HOME/Library/Audio/Plug-Ins/Components"
-          ditto staging/DISSONANCE WPE.component "$HOME/Library/Audio/Plug-Ins/Components/DISSONANCE WPE.component"
+          ditto "staging/DISSONANCE WPE.component" "$HOME/Library/Audio/Plug-Ins/Components/DISSONANCE WPE.component"
           component="$HOME/Library/Audio/Plug-Ins/Components/DISSONANCE WPE.component"
           plist="$component/Contents/Info.plist"
           plutil -lint "$plist"
