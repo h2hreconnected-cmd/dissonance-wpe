@@ -12,3 +12,13 @@ User confirmed 6/6 PASS on 10.12.2026.
 | WPE-006 | Reset icon | CLOSED / PASS |
 
 Audio WPE QA remains in progress; no audio quality conclusion.
+
+## macOS Preview QA
+- [ ] Universal VST3 and AU compile
+- [ ] DSP smoke tests pass
+- [ ] Both architectures and signatures verified
+- [ ] AU validation succeeds
+- [ ] Installer format selection, cancellation and backup/rollback tested
+- [ ] Logic Pro and FL Studio load and process audio
+- [ ] Audio quality, latency and CPU measured
+- [ ] Windows regression check
