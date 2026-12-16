@@ -3,7 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$PWD"
 [[ $(uname -s) == Darwin ]] || { echo 'macOS only'; exit 1; }
-LOG="$HOME/Desktop/DISSONANCE-WPE-0.2.2-install.log"
+mkdir -p "$HOME/Library/Logs"
+LOG="$HOME/Library/Logs/DISSONANCE-WPE-0.2.2-install.log"
 USE_COLOR=0
 [[ -t 1 && "${TERM:-dumb}" != dumb ]] && USE_COLOR=1
 exec > >(tee -a "$LOG") 2>&1
@@ -28,13 +29,14 @@ banner() {
 status() { paint '32' "[ OK ] $*"; }
 warn() { paint '33' "[ !! ] $*"; }
 TMP=$(mktemp -d)
+admin=()
 pending_dest=''
 pending_backup=''
 rollback_pending() {
   if [[ -n "$pending_dest" ]]; then
-    rm -rf "$pending_dest"
+    "${admin[@]}" rm -rf "$pending_dest"
     if [[ -n "$pending_backup" && -e "$pending_backup" ]]; then
-      mv "$pending_backup" "$pending_dest"
+      "${admin[@]}" mv "$pending_backup" "$pending_dest"
     fi
     pending_dest=''
     pending_backup=''
@@ -46,7 +48,7 @@ cancel_install() {
   printf '\n[ CANCELLED ] Installation stopped. Previously completed formats remain installed.\n'
   exit 130
 }
-trap 'rm -rf "$TMP"' EXIT
+trap 'rollback_pending; rm -rf "$TMP"' EXIT
 trap cancel_install INT TERM
 trap 'rollback_pending; echo "Installation failed. See $LOG"; read -r -p "Press Enter to close" _ || true' ERR
 banner
@@ -66,9 +68,21 @@ case "$choice" in
   0) cancel_install;;
   *) echo 'Invalid selection'; exit 1;;
 esac
+paint '33' 'SELECT INSTALL LOCATION'
+paint '37' '  [1] System-wide / Library (recommended for FL Studio)'
+paint '37' '  [2] Current user / Home Library'
+paint '90' '  [0] CANCEL'
+read -r -p 'Location [1/2/0, default 1]: ' location
+case "${location:-1}" in
+  1) install_root=/Library/Audio/Plug-Ins; admin=(sudo);;
+  2) install_root="$HOME/Library/Audio/Plug-Ins";;
+  0) cancel_install;;
+  *) echo 'Invalid location'; exit 1;;
+esac
 printf 'Use only bundles downloaded from your trusted DISSONANCE GitHub Actions run.\n'
 read -r -p 'Install, locally sign and remove quarantine from these plugins only? [y/N] ' answer
 [[ "$answer" == y || "$answer" == Y ]] || cancel_install
+if [[ ${#admin[@]} -gt 0 ]]; then sudo -v; fi
 found=0
 for format in "${formats[@]}"; do
   if [[ $format == VST3 ]]; then name="DISSONANCE WPE.vst3"; folder=VST3; else name="DISSONANCE WPE.component"; folder=Components; fi
@@ -86,7 +100,7 @@ for format in "${formats[@]}"; do
     ditto -x -k "$archive" "$TMP/$format"
     source="$TMP/$format/$name"
   fi
-  [[ -d "$source" ]] || { echo "Missing selected $format bundle."; exit 1; }
+  [[ -d "$source" ]] || { echo "Missing selected $format bundle in $ROOT. Extract the complete installer archive first."; exit 1; }
   found=1
   stage="$TMP/stage-$format/$name"
   mkdir -p "$(dirname "$stage")"
@@ -99,22 +113,26 @@ for format in "${formats[@]}"; do
   codesign --force --sign - "$stage"
   codesign --verify --deep --strict --verbose=2 "$stage"
   xattr -dr com.apple.quarantine "$stage" 2>/dev/null || true
-  dest="$HOME/Library/Audio/Plug-Ins/$folder/$name"
-  mkdir -p "$(dirname "$dest")"
+  dest="$install_root/$folder/$name"
+  "${admin[@]}" mkdir -p "$(dirname "$dest")"
   if [[ -e "$dest" || -L "$dest" ]]; then
-    backup="$HOME/Library/Application Support/DISSONANCE WPE/Installer Backups/$(date +%Y%m%d-%H%M%S)-$$/$folder"
-    mkdir -p "$backup"
-    mv "$dest" "$backup/"
+    backup="$install_root/../DISSONANCE WPE Installer Backups/$(date +%Y%m%d-%H%M%S)-$$/$folder"
+    "${admin[@]}" mkdir -p "$backup"
+    "${admin[@]}" mv "$dest" "$backup/"
     pending_backup="$backup/$name"
     echo "Previous bundle backed up: $backup"
   fi
   pending_dest="$dest"
-  ditto "$stage" "$dest"
+  "${admin[@]}" ditto "$stage" "$dest"
+  test -x "$dest/Contents/MacOS/$exe"
+  lipo "$dest/Contents/MacOS/$exe" -verify_arch x86_64 arm64
   codesign --verify --deep --strict --verbose=2 "$dest"
   pending_dest=""
   pending_backup=""
   status "Installed: $dest"
-  if [[ -e "/Library/Audio/Plug-Ins/$folder/$name" ]]; then echo "WARNING: system-wide duplicate exists: /Library/Audio/Plug-Ins/$folder/$name"; fi
+  for other in "/Library/Audio/Plug-Ins/$folder/$name" "$HOME/Library/Audio/Plug-Ins/$folder/$name"; do
+    if [[ "$other" != "$dest" && -e "$other" ]]; then warn "Duplicate exists: $other"; fi
+  done
 done
 if [[ $found == 0 ]]; then echo 'No plugin bundles found. Place the original VST3/AU ZIP files beside this script.'; read -r -p 'Press Enter to close' _; exit 1; fi
 if [[ "$choice" == 2 || "$choice" == 3 ]]; then
@@ -135,7 +153,7 @@ if [[ "$choice" == 2 || "$choice" == 3 ]]; then
     exit 2
   fi
 fi
-if [[ "$choice" == 1 || "$choice" == 3 ]]; then echo 'VST3 installed and signature/architectures verified. Open FL Studio > Manage plugins > Find installed plugins.'; fi
+if [[ "$choice" == 1 || "$choice" == 3 ]]; then echo 'VST3 installed and signature/architectures verified. Open FL Studio > Options > Manage plugins. Enable Verify plugins and Rescan previously verified plugins / Rescan plugins with errors, then Find installed plugins.'; fi
 if [[ "$choice" == 2 || "$choice" == 3 ]]; then echo 'Open Logic Pro > Settings > Plug-in Manager; find DISSONANCE WPE under Dissonance.'; fi
 rule
 status 'INSTALLATION COMPLETE'
