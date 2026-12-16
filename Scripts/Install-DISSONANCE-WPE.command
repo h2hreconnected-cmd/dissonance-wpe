@@ -83,6 +83,20 @@ esac
 printf 'Use only bundles downloaded from your trusted DISSONANCE GitHub Actions run.\n'
 read -r -p 'Install, locally sign and remove quarantine from these plugins only? [y/N] ' answer
 [[ "$answer" == y || "$answer" == Y ]] || cancel_install
+# Check every requested payload before changing any installed bundle.
+for format in "${formats[@]}"; do
+  if [[ $format == VST3 ]]; then name="DISSONANCE WPE.vst3"; else name="DISSONANCE WPE.component"; fi
+  if [[ ! -d "$ROOT/$name" && ! -f "$ROOT/DISSONANCE-WPE-0.2.2-macOS-$format.zip" ]]; then
+    shopt -s nullglob
+    candidates=("$ROOT"/DISSONANCE-WPE-v*-macOS-"$format".zip)
+    shopt -u nullglob
+    if [[ ${#candidates[@]} -ne 1 ]]; then
+      warn "Missing or ambiguous $format payload in $ROOT. Extract the complete installer ZIP."
+      read -r -p 'Press Enter to close' _ || true
+      exit 1
+    fi
+  fi
+done
 if [[ $system_install == 1 ]]; then sudo -v; fi
 found=0
 for format in "${formats[@]}"; do
@@ -150,7 +164,7 @@ if [[ "$choice" == 2 || "$choice" == 3 ]]; then
   else
     cat "$TMP/auval.log"
     warn "AU installed but validation FAILED. Open Logic Pro > Settings > Plug-in Manager > Reset & Rescan Selection. See $LOG"
-    read -r -p 'Press Enter to close' _
+    read -r -p 'Press Enter to close' _ || true
     exit 2
   fi
 fi
