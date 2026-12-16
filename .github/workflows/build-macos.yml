@@ -45,8 +45,26 @@ jobs:
           bash -n Scripts/Install-DISSONANCE-WPE.command
           cp Scripts/Install-DISSONANCE-WPE.command staging/
           chmod +x staging/Install-DISSONANCE-WPE.command
-          ditto -c -k --sequesterRsrc staging/Install-DISSONANCE-WPE.command dist/DISSONANCE-WPE-0.2.2-macOS-Installer.zip
+          mkdir -p installer
+          cp staging/Install-DISSONANCE-WPE.command installer/
+          cp dist/DISSONANCE-WPE-0.2.2-macOS-{VST3,AU}.zip installer/
+          ditto -c -k --sequesterRsrc installer dist/DISSONANCE-WPE-0.2.2-macOS-Installer.zip
           (cd dist && shasum -a 256 *.zip > SHA256.txt)
+      - name: Smoke test extracted installer VST3
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p installer-smoke
+          ditto -x -k dist/DISSONANCE-WPE-0.2.2-macOS-Installer.zip installer-smoke
+          test -x installer-smoke/Install-DISSONANCE-WPE.command
+          test -f installer-smoke/DISSONANCE-WPE-0.2.2-macOS-AU.zip
+          test -f installer-smoke/DISSONANCE-WPE-0.2.2-macOS-VST3.zip
+          printf '1\n2\ny\n\n' | bash installer-smoke/Install-DISSONANCE-WPE.command
+          bundle="$HOME/Library/Audio/Plug-Ins/VST3/DISSONANCE WPE.vst3"
+          test -d "$bundle"
+          codesign --verify --deep --strict "$bundle"
+          exe=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$bundle/Contents/Info.plist")
+          lipo "$bundle/Contents/MacOS/$exe" -verify_arch x86_64 arm64
       - name: Validate Audio Unit for Logic Pro
         shell: bash
         run: |
