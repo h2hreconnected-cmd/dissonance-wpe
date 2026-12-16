@@ -42,6 +42,10 @@ jobs:
           done
           ditto -c -k --sequesterRsrc --keepParent "staging/DISSONANCE WPE.vst3" dist/DISSONANCE-WPE-0.2.2-macOS-VST3.zip
           ditto -c -k --sequesterRsrc --keepParent "staging/DISSONANCE WPE.component" dist/DISSONANCE-WPE-0.2.2-macOS-AU.zip
+          bash -n Scripts/Install-DISSONANCE-WPE.command
+          cp Scripts/Install-DISSONANCE-WPE.command staging/
+          chmod +x staging/Install-DISSONANCE-WPE.command
+          ditto -c -k --sequesterRsrc staging/Install-DISSONANCE-WPE.command dist/DISSONANCE-WPE-0.2.2-macOS-Installer.zip
           (cd dist && shasum -a 256 *.zip > SHA256.txt)
       - name: Validate Audio Unit for Logic Pro
         shell: bash
