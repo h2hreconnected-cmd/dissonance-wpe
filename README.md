@@ -102,3 +102,7 @@ ctest --test-dir build -C Release --output-on-failure
 *Special thanks for testing and supporting the development of DISSONANCE.*
 
 © 2026 РАЗНОГЛАСИЯ
+
+## macOS Preview — 0.2.2 ALPHA
+
+Experimental branch `macos-preview`: macOS 11+, Universal x86_64/arm64, VST3 (FL Studio) and AU (Logic Pro). Download the format ZIPs and installer ZIP from the same successful Actions run. Extract the installer beside the original format ZIPs, verify SHA256.txt, then open Install-DISSONANCE-WPE.command (if needed, chmod +x in Terminal). Select VST3, AU or both; 0 cancels. Installation is per-user. Ad-hoc signing is not Apple notarization. Build, host and audio QA remain unconfirmed until tested.
